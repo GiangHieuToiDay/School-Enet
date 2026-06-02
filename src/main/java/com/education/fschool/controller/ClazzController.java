@@ -1,0 +1,42 @@
+package com.education.fschool.controller;
+
+import com.education.fschool.dto.request.ClazzRequest;
+import com.education.fschool.dto.response.ApiResponse;
+import com.education.fschool.dto.response.ClazzResponse;
+import com.education.fschool.service.ClazzService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/classes")
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ClazzController {
+    ClazzService service;
+
+    @PostMapping
+    public ApiResponse<ClazzResponse> create(@RequestBody ClazzRequest request) {
+        return ApiResponse.<ClazzResponse>builder()
+                .result(service.create(request))
+                .build();
+    }
+
+    @GetMapping
+    public ApiResponse<List<ClazzResponse>> getAll() {
+        return ApiResponse.<List<ClazzResponse>>builder()
+                .result(service.getAll())
+                .build();
+    }
+
+    @PostMapping("/{classId}/students/{studentId}")
+    public ApiResponse<String> addStudent(@PathVariable Long classId, @PathVariable Long studentId) {
+        service.addStudentToClass(classId, studentId);
+        return ApiResponse.<String>builder()
+                .result("Student added to class successfully")
+                .build();
+    }
+}

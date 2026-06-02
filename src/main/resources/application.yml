@@ -1,0 +1,54 @@
+server:
+  port: 8083
+  servlet:
+    context-path: /
+spring:
+  application:
+   name: MyFSchool
+  datasource:
+     url: "jdbc:mysql://localhost:3306/keycloakdemo"
+     driverClassName: "com.mysql.cj.jdbc.Driver"
+     username: root
+     password: 1234
+  jpa:
+     hibernate:
+       ddl-auto: update
+     show-sql: true
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL:g.trung.hieu.08@gmail.com}
+    password: ${MAIL_PASSWORD:dnsg penf abkq bhhk}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/my-realm
+
+      client:
+        registration:
+          keycloak:
+            client-id: my-app
+            client-secret: HTh7rli2pOQTIIVZa9nHyvLgTxsGfSzP # Thay b?ng Secret anh l?y t? Keycloak
+            scope: openid, profile, email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/keycloak"
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/my-realm
+            user-name-attribute: preferred_username
+
+keycloak:
+  server-url: http://localhost:8080
+  realm: my-realm
+  admin-client-id: admin-cli
+  admin-username: admin # T?i kho?n admin c?a Keycloak
+  admin-password: admin # M?t kh?u admin c?a Keycloak
+
+
+
