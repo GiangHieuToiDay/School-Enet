@@ -69,7 +69,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public TeacherResponse getProfile(Long id) {
         Teacher teacher = teacherRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.TEACHER_NOT_FOUND));
         return teacherMapper.toResponse(teacher);
     }
 
@@ -77,7 +77,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional
     public TeacherResponse updateProfile(Long id, TeacherRequest request) {
         Teacher teacher = teacherRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.TEACHER_NOT_FOUND));
 
         teacher.setFullName(request.getFullName());
         teacher.setPhone(request.getPhone());
@@ -94,7 +94,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public void deleteProfile(Long id) {
         if (!teacherRepository.existsById(id)) {
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+            throw new AppException(ErrorCode.TEACHER_NOT_FOUND);
         }
         teacherRepository.deleteById(id);
     }

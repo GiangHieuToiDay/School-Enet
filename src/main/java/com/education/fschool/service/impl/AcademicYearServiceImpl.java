@@ -36,7 +36,7 @@ public class AcademicYearServiceImpl implements AcademicYearService {
     @Override
     public AcademicYearResponse getById(Long id) {
         return mapper.toResponse(repository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION)));
+                .orElseThrow(() -> new AppException(ErrorCode.ACADEMIC_YEAR_NOT_FOUND)));
     }
 
     @Override

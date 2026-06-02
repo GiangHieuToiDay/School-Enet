@@ -7,6 +7,7 @@ import com.education.fschool.service.StudentService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class StudentController {
     StudentService studentService;
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'USER_TEACHER')")
     public ApiResponse<StudentResponse> createProfile(@RequestBody StudentRequest request) {
         return ApiResponse.<StudentResponse>builder()
                 .result(studentService.createProfile(request))
@@ -27,6 +29,7 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<StudentResponse> getProfile(@PathVariable Long id) {
         return ApiResponse.<StudentResponse>builder()
                 .result(studentService.getProfile(id))
@@ -34,6 +37,7 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'USER_TEACHER')")
     public ApiResponse<StudentResponse> updateProfile(@PathVariable Long id, @RequestBody StudentRequest request) {
         return ApiResponse.<StudentResponse>builder()
                 .result(studentService.updateProfile(id, request))
@@ -41,6 +45,7 @@ public class StudentController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'USER_TEACHER')")
     public ApiResponse<String> deleteProfile(@PathVariable Long id) {
         studentService.deleteProfile(id);
         return ApiResponse.<String>builder()
@@ -49,6 +54,7 @@ public class StudentController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<StudentResponse>> getAll() {
         return ApiResponse.<List<StudentResponse>>builder()
                 .result(studentService.getAllStudents())

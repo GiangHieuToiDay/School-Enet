@@ -76,7 +76,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse getProfile(Long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
         return studentMapper.toResponse(student);
     }
 
@@ -84,7 +84,7 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public StudentResponse updateProfile(Long id, StudentRequest request) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
 
         student.setFullName(request.getFullName());
         student.setDob(request.getDob());
@@ -104,7 +104,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void deleteProfile(Long id) {
         if (!studentRepository.existsById(id)) {
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+            throw new AppException(ErrorCode.STUDENT_NOT_FOUND);
         }
         studentRepository.deleteById(id);
     }

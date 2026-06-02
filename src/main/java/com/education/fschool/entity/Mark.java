@@ -41,6 +41,14 @@ public class Mark {
     @Column
     private Integer multiplier = 1;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "academic_year_id", nullable = false)
+    private AcademicYear academicYear;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "class_id", nullable = false)
+    private Clazz clazz;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

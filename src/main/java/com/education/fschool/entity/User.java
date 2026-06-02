@@ -3,6 +3,8 @@ package com.education.fschool.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -21,11 +23,14 @@ public class User {
     @Column(unique = true, length = 100)
     private String email;
 
-    @Column(length = 100)
+    @Transient
     private String password;
 
     @Column
     private String verificationCode;
+
+    @Column(name = "otp_created_at")
+    private LocalDateTime otpCreatedAt;
 
     private boolean verified;
 

@@ -7,6 +7,7 @@ import com.education.fschool.service.SubjectService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class SubjectController {
     SubjectService service;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ApiResponse<SubjectResponse> create(@RequestBody SubjectRequest request) {
         return ApiResponse.<SubjectResponse>builder()
                 .result(service.create(request))
@@ -26,6 +28,7 @@ public class SubjectController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<SubjectResponse>> getAll() {
         return ApiResponse.<List<SubjectResponse>>builder()
                 .result(service.getAll())

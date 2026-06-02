@@ -12,8 +12,8 @@ public class AttendanceRequest {
     private Long studentId;
     private Long classId;
     private Long teacherId;
+    private Long timeSlotId;
     private LocalDate date;
-    private String session;
     private String status;
     private String reason;
 }

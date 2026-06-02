@@ -34,25 +34,21 @@ public class ClazzServiceImpl implements ClazzService {
     @Transactional
     public ClazzResponse create(ClazzRequest request) {
         if (repository.existsByNameAndSchoolIdAndAcademicYearId(request.getName(), request.getSchoolId(), request.getAcademicYearId())) {
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION); // Could add CLASS_ALREADY_EXISTS
+            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION); // TODO: Add CLASS_ALREADY_EXISTS code
         }
 
         School school = schoolRepository.findById(request.getSchoolId())
                 .orElseThrow(() -> new AppException(ErrorCode.SCHOOL_NOT_FOUND));
         
         AcademicYear academicYear = academicYearRepository.findById(request.getAcademicYearId())
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.ACADEMIC_YEAR_NOT_FOUND));
 
         // Logic: Cannot create class for past academic year
-        try {
-            int startYear = Integer.parseInt(academicYear.getYearName().substring(0, 4));
+        if (academicYear.getStartYear() != null) {
             int currentYear = java.time.LocalDate.now().getYear();
-            if (startYear < currentYear - 1) { // Allowing current and immediate previous (for mid-year entries)
+            if (academicYear.getStartYear() < currentYear - 1) {
                 throw new AppException(ErrorCode.CANNOT_CREATE_CLASS_FOR_PAST_YEAR);
             }
-        } catch (Exception e) {
-            if (e instanceof AppException) throw (AppException) e;
-            // Ignore parsing errors or handle as needed
         }
 
         Teacher teacher = null;
@@ -62,7 +58,7 @@ public class ClazzServiceImpl implements ClazzService {
                 throw new AppException(ErrorCode.TEACHER_ALREADY_HOMEROOM);
             }
             teacher = teacherRepository.findById(request.getHomeroomTeacherId())
-                    .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                    .orElseThrow(() -> new AppException(ErrorCode.TEACHER_NOT_FOUND));
         }
 
         Clazz entity = mapper.toEntity(request);
@@ -76,7 +72,7 @@ public class ClazzServiceImpl implements ClazzService {
     @Override
     public ClazzResponse getById(Long id) {
         return mapper.toResponse(repository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION)));
+                .orElseThrow(() -> new AppException(ErrorCode.CLASS_NOT_FOUND)));
     }
 
     @Override
@@ -87,15 +83,26 @@ public class ClazzServiceImpl implements ClazzService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        repository.deleteById(id);
+        Clazz clazz = repository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.CLASS_NOT_FOUND));
+
+        // Logic: If students are already enrolled, we only set status to INACTIVE
+        if (classSubscriptionRepository.existsByClazzId(id)) {
+            clazz.setStatus("INACTIVE");
+            repository.save(clazz);
+        } else {
+            // If it's a completely empty class that was created by mistake, we can hard delete
+            repository.delete(clazz);
+        }
     }
 
     @Override
     @Transactional
     public void addStudentToClass(Long classId, Long studentId) {
         Clazz clazz = repository.findById(classId)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.CLASS_NOT_FOUND));
         
         enrollSingleStudent(clazz, studentId);
     }
@@ -104,7 +111,7 @@ public class ClazzServiceImpl implements ClazzService {
     @Transactional
     public void addStudentsToClass(Long classId, List<Long> studentIds) {
         Clazz clazz = repository.findById(classId)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.CLASS_NOT_FOUND));
 
         for (Long studentId : studentIds) {
             enrollSingleStudent(clazz, studentId);
@@ -113,7 +120,7 @@ public class ClazzServiceImpl implements ClazzService {
 
     private void enrollSingleStudent(Clazz clazz, Long studentId) {
         Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.STUDENT_NOT_FOUND));
 
         // 1. Check if student already in class
         if (classSubscriptionRepository.existsByStudentIdAndClazzId(studentId, clazz.getId())) {
@@ -138,7 +145,7 @@ public class ClazzServiceImpl implements ClazzService {
     @Transactional
     public void assignHomeroomTeacher(Long classId, Long teacherId) {
         Clazz clazz = repository.findById(classId)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.CLASS_NOT_FOUND));
 
         // 1. Check if teacher is already a homeroom teacher for another class
         repository.findByHomeroomTeacherId(teacherId).ifPresent(existingClass -> {
@@ -148,7 +155,7 @@ public class ClazzServiceImpl implements ClazzService {
         });
 
         Teacher teacher = teacherRepository.findById(teacherId)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.TEACHER_NOT_FOUND));
 
         // 2. Assign teacher
         clazz.setHomeroomTeacher(teacher);

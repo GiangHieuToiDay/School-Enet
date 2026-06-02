@@ -62,7 +62,7 @@ public class ParentServiceImpl implements ParentService {
     @Override
     public ParentResponse getProfile(Long id) {
         Parent parent = parentRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.PARENT_NOT_FOUND));
         return parentMapper.toResponse(parent);
     }
 
@@ -70,7 +70,7 @@ public class ParentServiceImpl implements ParentService {
     @Transactional
     public ParentResponse updateProfile(Long id, ParentRequest request) {
         Parent parent = parentRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(() -> new AppException(ErrorCode.PARENT_NOT_FOUND));
 
         parent.setFullName(request.getFullName());
         parent.setPhone(request.getPhone());
@@ -81,7 +81,7 @@ public class ParentServiceImpl implements ParentService {
     @Override
     public void deleteProfile(Long id) {
         if (!parentRepository.existsById(id)) {
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+            throw new AppException(ErrorCode.PARENT_NOT_FOUND);
         }
         parentRepository.deleteById(id);
     }

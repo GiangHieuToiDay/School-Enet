@@ -10,5 +10,7 @@ import lombok.*;
 public class AcademicYearResponse {
     private Long id;
     private String yearName;
+    private Integer startYear;
+    private Integer endYear;
     private String status;
 }

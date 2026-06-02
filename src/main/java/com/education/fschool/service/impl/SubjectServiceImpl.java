@@ -45,7 +45,7 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     public SubjectResponse getById(Long id) {
         return mapper.toResponse(repository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION)));
+                .orElseThrow(() -> new AppException(ErrorCode.SUBJECT_NOT_FOUND)));
     }
 
     @Override

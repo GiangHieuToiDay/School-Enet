@@ -17,6 +17,9 @@ public class AttendanceResponse {
     private String className;
     private Long teacherId;
     private String teacherName;
+    private Long timeSlotId;
+    private Integer slotNumber;
+    private String timeSlotSession;
     private LocalDate date;
     private String session;
     private String status;

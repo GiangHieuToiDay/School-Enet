@@ -7,5 +7,6 @@ import java.util.List;
 
 @Repository
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
-
+    List<TimeSlot> findBySchoolId(Long schoolId);
+    boolean existsBySchoolIdAndSlotNumberAndSession(Long schoolId, Integer slotNumber, String session);
 }

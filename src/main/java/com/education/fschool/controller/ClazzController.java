@@ -7,6 +7,7 @@ import com.education.fschool.service.ClazzService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class ClazzController {
     ClazzService service;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ApiResponse<ClazzResponse> create(@RequestBody ClazzRequest request) {
         return ApiResponse.<ClazzResponse>builder()
                 .result(service.create(request))
@@ -26,6 +28,7 @@ public class ClazzController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<ClazzResponse>> getAll() {
         return ApiResponse.<List<ClazzResponse>>builder()
                 .result(service.getAll())
@@ -33,6 +36,7 @@ public class ClazzController {
     }
 
     @PostMapping("/{classId}/students/{studentId}")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'USER_TEACHER')")
     public ApiResponse<String> addStudent(@PathVariable Long classId, @PathVariable Long studentId) {
         service.addStudentToClass(classId, studentId);
         return ApiResponse.<String>builder()
@@ -41,6 +45,7 @@ public class ClazzController {
     }
 
     @PostMapping("/{classId}/students/batch")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'USER_TEACHER')")
     public ApiResponse<String> addStudents(@PathVariable Long classId, @RequestBody java.util.List<Long> studentIds) {
         service.addStudentsToClass(classId, studentIds);
         return ApiResponse.<String>builder()
@@ -49,6 +54,7 @@ public class ClazzController {
     }
 
     @PatchMapping("/{classId}/homeroom-teacher/{teacherId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ApiResponse<String> assignHomeroomTeacher(@PathVariable Long classId, @PathVariable Long teacherId) {
         service.assignHomeroomTeacher(classId, teacherId);
         return ApiResponse.<String>builder()

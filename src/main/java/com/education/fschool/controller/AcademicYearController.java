@@ -7,6 +7,7 @@ import com.education.fschool.service.AcademicYearService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class AcademicYearController {
     AcademicYearService service;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ApiResponse<AcademicYearResponse> create(@RequestBody AcademicYearRequest request) {
         return ApiResponse.<AcademicYearResponse>builder()
                 .result(service.create(request))
@@ -26,6 +28,7 @@ public class AcademicYearController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<AcademicYearResponse>> getAll() {
         return ApiResponse.<List<AcademicYearResponse>>builder()
                 .result(service.getAll())

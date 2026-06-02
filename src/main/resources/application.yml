@@ -15,6 +15,9 @@ spring:
        ddl-auto: update
      show-sql: true
 
+  config:
+    import: "optional:file:.env[.properties]"
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -34,7 +37,7 @@ spring:
         registration:
           keycloak:
             client-id: my-app
-            client-secret: HTh7rli2pOQTIIVZa9nHyvLgTxsGfSzP # Thay b?ng Secret anh l?y t? Keycloak
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
             scope: openid, profile, email
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/keycloak"
@@ -46,9 +49,11 @@ spring:
 keycloak:
   server-url: http://localhost:8080
   realm: my-realm
+  client-id: my-app
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}
   admin-client-id: admin-cli
-  admin-username: admin # T?i kho?n admin c?a Keycloak
-  admin-password: admin # M?t kh?u admin c?a Keycloak
+  admin-username: admin
+  admin-password: ${KEYCLOAK_ADMIN_PASSWORD}
 
 
 

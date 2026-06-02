@@ -12,11 +12,13 @@ import com.education.fschool.service.KeyCloakService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
+@ConditionalOnProperty(name = "app.data-initializer.enabled", havingValue = "true", matchIfMissing = true)
 @RequiredArgsConstructor
 @Slf4j
 public class DataInitializer implements CommandLineRunner {
@@ -29,13 +31,17 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // 1. Initialize Keycloak Roles
+        // 1. Initialize Keycloak Roles (protected: Keycloak offline won't crash app)
         log.info("Initializing Keycloak roles...");
-        initRole("USER");
-        initRole("ADMIN");
-        initRole("USER_TEACHER");
-        initRole("USER_PARENT");
-        initRole("USER_STUDENT");
+        try {
+            initRole("USER");
+            initRole("ADMIN");
+            initRole("USER_TEACHER");
+            initRole("USER_PARENT");
+            initRole("USER_STUDENT");
+        } catch (Exception e) {
+            log.warn("Failed to initialize Keycloak roles (Keycloak may be offline): {}", e.getMessage());
+        }
 
         // 2. Initialize School
         if (schoolRepository.count() == 0) {
@@ -50,8 +56,8 @@ public class DataInitializer implements CommandLineRunner {
         if (academicYearRepository.count() == 0) {
             log.info("Initializing academic years...");
             academicYearRepository.saveAll(List.of(
-                AcademicYear.builder().yearName("2025-2026").status("ACTIVE").build(),
-                AcademicYear.builder().yearName("2026-2027").status("ACTIVE").build()
+                AcademicYear.builder().yearName("2025-2026").startYear(2025).endYear(2026).status("ACTIVE").build(),
+                AcademicYear.builder().yearName("2026-2027").startYear(2026).endYear(2027).status("ACTIVE").build()
             ));
         }
 

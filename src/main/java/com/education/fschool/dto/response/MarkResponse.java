@@ -17,6 +17,10 @@ public class MarkResponse {
     private String subjectName;
     private Long teacherId;
     private String teacherName;
+    private Long academicYearId;
+    private String academicYearName;
+    private Long classId;
+    private String className;
     private Integer semester;
     private String markType;
     private BigDecimal score;

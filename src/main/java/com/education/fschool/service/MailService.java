@@ -1,6 +1,5 @@
 package com.education.fschool.service;
 
-
 import com.education.fschool.exception.AppException;
 import com.education.fschool.exception.ErrorCode;
 import jakarta.mail.MessagingException;
@@ -8,7 +7,9 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal; // 1. Thêm import này
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,10 @@ public class MailService {
 
     JavaMailSender mailSender;
 
+    @Value("${spring.mail.username}")
+    @NonFinal
+    String fromEmail;
+
     public void sendMail(String to, String subject, String html) throws AppException {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -28,8 +33,7 @@ public class MailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(html, true);
-
-            helper.setFrom("g.trung.hieu.08@gmail.com");
+            helper.setFrom(fromEmail);
 
             mailSender.send(mimeMessage);
 
@@ -38,4 +42,3 @@ public class MailService {
         }
     }
 }
-

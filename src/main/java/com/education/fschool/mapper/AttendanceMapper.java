@@ -14,6 +14,9 @@ public interface AttendanceMapper {
     @Mapping(target = "className", source = "clazz.name")
     @Mapping(target = "teacherId", source = "teacher.id")
     @Mapping(target = "teacherName", source = "teacher.fullName")
+    @Mapping(target = "timeSlotId", source = "timeSlot.id")
+    @Mapping(target = "slotNumber", source = "timeSlot.slotNumber")
+    @Mapping(target = "timeSlotSession", source = "timeSlot.session")
     AttendanceResponse toResponse(Attendance entity);
 
     Attendance toEntity(AttendanceRequest request);

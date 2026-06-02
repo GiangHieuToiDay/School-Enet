@@ -14,6 +14,10 @@ public interface MarkMapper {
     @Mapping(target = "subjectName", source = "subject.name")
     @Mapping(target = "teacherId", source = "teacher.id")
     @Mapping(target = "teacherName", source = "teacher.fullName")
+    @Mapping(target = "academicYearId", source = "academicYear.id")
+    @Mapping(target = "academicYearName", source = "academicYear.yearName")
+    @Mapping(target = "classId", source = "clazz.id")
+    @Mapping(target = "className", source = "clazz.name")
     MarkResponse toResponse(Mark entity);
 
     Mark toEntity(MarkRequest request);

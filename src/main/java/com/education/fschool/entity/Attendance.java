@@ -32,6 +32,10 @@ public class Attendance {
     @Column(nullable = false)
     private LocalDate date;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "time_slot_id")
+    private TimeSlot timeSlot;
+
     @Column(length = 10)
     private String session = "ALL_DAY"; // MORNING, AFTERNOON, ALL_DAY
 

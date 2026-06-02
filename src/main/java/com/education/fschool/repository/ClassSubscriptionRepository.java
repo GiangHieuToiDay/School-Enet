@@ -10,4 +10,5 @@ public interface ClassSubscriptionRepository extends JpaRepository<ClassSubscrip
     List<ClassSubscription> findByClazzId(Long classId);
     List<ClassSubscription> findByStudentId(Long studentId);
     boolean existsByStudentIdAndClazzId(Long studentId, Long classId);
+    boolean existsByClazzId(Long classId);
 }

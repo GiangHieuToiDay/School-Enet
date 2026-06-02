@@ -14,11 +14,16 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 @Service
@@ -31,6 +36,11 @@ public class UserServiceImpl implements UserService {
     KeyCloakService keyCloakService;
     UserMapper userMapper;
     MailService mailService;
+    PasswordEncoder passwordEncoder;
+
+    // Temporary cache for passwords during OTP verification (5 min window)
+    // Key = email, Value = original plaintext password (for Keycloak creation)
+    private final Map<String, String> pendingPasswords = new ConcurrentHashMap<>();
 
 
     @Override
@@ -61,10 +71,15 @@ public class UserServiceImpl implements UserService {
                                 """;
         mailService.sendMail(userRequest.getEmail(), "Verify Account", htmlRegister);
 
+        // Store original password in memory cache for Keycloak creation during verify
+        pendingPasswords.put(userRequest.getEmail(), userRequest.getPassword());
+
         User user = userMapper.toEntity(userRequest);
         user.setId("TEMP_" + UUID.randomUUID().toString()); // Temporary ID
         user.setVerificationCode(token6Digits);
         user.setVerified(false);
+        user.setOtpCreatedAt(LocalDateTime.now());
+        // password is @Transient — not persisted to DB, only kept in cache
 
         return userMapper.toResponse(userRepository.save(user));
     }
@@ -76,10 +91,22 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         if (userLocal.isVerified()) {
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+            throw new AppException(ErrorCode.USER_EXISTED);
         }
 
         if (!otp.equals(userLocal.getVerificationCode())) {
+            throw new AppException(ErrorCode.INVALID_OTP);
+        }
+
+        if (userLocal.getOtpCreatedAt() != null &&
+                Duration.between(userLocal.getOtpCreatedAt(), LocalDateTime.now()).toMinutes() > 5) {
+            throw new AppException(ErrorCode.OTP_EXPIRED);
+        }
+
+        // Retrieve password from cache instead of DB
+        String plainPassword = pendingPasswords.remove(email);
+        if (plainPassword == null) {
+            log.error("Password not found in cache for email: {}. OTP may have expired or session was lost.", email);
             throw new AppException(ErrorCode.INVALID_OTP);
         }
 
@@ -87,7 +114,7 @@ public class UserServiceImpl implements UserService {
         UserRequest kcRequest = UserRequest.builder()
                 .username(userLocal.getEmail())
                 .email(userLocal.getEmail())
-                .password(userLocal.getPassword())
+                .password(plainPassword)
                 .permissions(userLocal.getPermissions())
                 .build();
         
@@ -99,24 +126,34 @@ public class UserServiceImpl implements UserService {
             throw new AppException(ErrorCode.CANNOT_CREATE_KEYCLOAK_USER);
         }
 
-        // 2. Update local database
-        userRepository.delete(userLocal);
-        userRepository.flush();
+        // 2. Update local database with compensation logic
+        try {
+            userRepository.delete(userLocal);
+            userRepository.flush();
 
-        User verifiedUser = User.builder()
-                .id(keycloakId)
-                .username(userLocal.getEmail())
-                .email(userLocal.getEmail())
-                .permissions(userLocal.getPermissions())
-                .verified(true)
-                .build();
+            User verifiedUser = User.builder()
+                    .id(keycloakId)
+                    .username(userLocal.getEmail())
+                    .email(userLocal.getEmail())
+                    .permissions(userLocal.getPermissions())
+                    .verified(true)
+                    .build();
 
-        return userMapper.toResponse(userRepository.save(verifiedUser));
+            return userMapper.toResponse(userRepository.save(verifiedUser));
+        } catch (Exception e) {
+            log.error("Failed to save user to local DB after Keycloak creation. Rolling back Keycloak user: {}", keycloakId);
+            try {
+                keyCloakService.deleteUser(keycloakId);
+            } catch (Exception kcEx) {
+                log.error("Failed to delete zombie Keycloak user: {}", keycloakId, kcEx);
+            }
+            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+        }
     }
 
     @Override
     public UserResponse updateUser(UserRequest userRequest) {
-        return null;
+        throw new UnsupportedOperationException("User update is not yet implemented");
     }
 
     @Override

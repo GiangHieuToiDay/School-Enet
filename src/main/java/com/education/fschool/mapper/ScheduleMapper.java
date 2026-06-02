@@ -15,6 +15,10 @@ public interface ScheduleMapper {
     @Mapping(target = "teacherId", source = "teacher.id")
     @Mapping(target = "teacherName", source = "teacher.fullName")
     @Mapping(target = "timeSlotId", source = "timeSlot.id")
+    @Mapping(target = "slotNumber", source = "timeSlot.slotNumber")
+    @Mapping(target = "session", source = "timeSlot.session")
+    @Mapping(target = "startTime", source = "timeSlot.startTime")
+    @Mapping(target = "endTime", source = "timeSlot.endTime")
     ScheduleResponse toResponse(Schedule entity);
 
     Schedule toEntity(ScheduleRequest request);

@@ -9,5 +9,7 @@ import lombok.*;
 @Builder
 public class AcademicYearRequest {
     private String yearName;
+    private Integer startYear;
+    private Integer endYear;
     private String status;
 }

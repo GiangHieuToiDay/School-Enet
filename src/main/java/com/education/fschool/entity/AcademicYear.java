@@ -18,6 +18,12 @@ public class AcademicYear {
     @Column(name = "year_name", nullable = false, length = 20)
     private String yearName; // e.g., 2023-2024
 
+    @Column(name = "start_year")
+    private Integer startYear;
+
+    @Column(name = "end_year")
+    private Integer endYear;
+
     @Column(length = 20)
     private String status;
 
