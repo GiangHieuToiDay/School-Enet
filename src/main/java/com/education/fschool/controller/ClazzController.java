@@ -39,4 +39,20 @@ public class ClazzController {
                 .result("Student added to class successfully")
                 .build();
     }
+
+    @PostMapping("/{classId}/students/batch")
+    public ApiResponse<String> addStudents(@PathVariable Long classId, @RequestBody java.util.List<Long> studentIds) {
+        service.addStudentsToClass(classId, studentIds);
+        return ApiResponse.<String>builder()
+                .result("Batch students added successfully")
+                .build();
+    }
+
+    @PatchMapping("/{classId}/homeroom-teacher/{teacherId}")
+    public ApiResponse<String> assignHomeroomTeacher(@PathVariable Long classId, @PathVariable Long teacherId) {
+        service.assignHomeroomTeacher(classId, teacherId);
+        return ApiResponse.<String>builder()
+                .result("Homeroom teacher assigned successfully")
+                .build();
+    }
 }

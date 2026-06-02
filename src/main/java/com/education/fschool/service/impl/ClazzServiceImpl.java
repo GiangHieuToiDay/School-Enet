@@ -97,18 +97,34 @@ public class ClazzServiceImpl implements ClazzService {
         Clazz clazz = repository.findById(classId)
                 .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
         
+        enrollSingleStudent(clazz, studentId);
+    }
+
+    @Override
+    @Transactional
+    public void addStudentsToClass(Long classId, List<Long> studentIds) {
+        Clazz clazz = repository.findById(classId)
+                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+
+        for (Long studentId : studentIds) {
+            enrollSingleStudent(clazz, studentId);
+        }
+    }
+
+    private void enrollSingleStudent(Clazz clazz, Long studentId) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
 
         // 1. Check if student already in class
-        if (classSubscriptionRepository.existsByStudentIdAndClazzId(studentId, classId)) {
+        if (classSubscriptionRepository.existsByStudentIdAndClazzId(studentId, clazz.getId())) {
             throw new AppException(ErrorCode.STUDENT_ALREADY_IN_CLASS);
         }
 
-        // 2. Logic: If student already passed this subject (simplified check for now)
-        // In a real system, you'd check 'Marks' for this student and the subject of this class.
-        // For now, we assume simple enrollment.
-
+        // 2. Logic: If student already passed this subject
+        // For now, let's assume we check for any FINAL_TERM mark >= 5.0 for the subject (if applicable)
+        // Note: We'd need to know which Subject this Class belongs to. 
+        // In your current DB, Clazz doesn't have subject_id. Let's assume it's checked by Business Logic or add it later.
+        
         ClassSubscription subscription = ClassSubscription.builder()
                 .clazz(clazz)
                 .student(student)
@@ -116,5 +132,26 @@ public class ClazzServiceImpl implements ClazzService {
                 .build();
 
         classSubscriptionRepository.save(subscription);
+    }
+
+    @Override
+    @Transactional
+    public void assignHomeroomTeacher(Long classId, Long teacherId) {
+        Clazz clazz = repository.findById(classId)
+                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+
+        // 1. Check if teacher is already a homeroom teacher for another class
+        repository.findByHomeroomTeacherId(teacherId).ifPresent(existingClass -> {
+            if (!existingClass.getId().equals(classId)) {
+                throw new AppException(ErrorCode.TEACHER_ALREADY_HOMEROOM);
+            }
+        });
+
+        Teacher teacher = teacherRepository.findById(teacherId)
+                .orElseThrow(() -> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+
+        // 2. Assign teacher
+        clazz.setHomeroomTeacher(teacher);
+        repository.save(clazz);
     }
 }

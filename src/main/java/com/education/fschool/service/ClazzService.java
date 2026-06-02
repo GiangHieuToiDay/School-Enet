@@ -10,4 +10,6 @@ public interface ClazzService {
     List<ClazzResponse> getAll();
     void delete(Long id);
     void addStudentToClass(Long classId, Long studentId);
+    void addStudentsToClass(Long classId, java.util.List<Long> studentIds);
+    void assignHomeroomTeacher(Long classId, Long teacherId);
 }
